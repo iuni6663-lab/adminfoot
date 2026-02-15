@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FM Admin - Footmercato.uz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .admin-sidebar { background-color: #0a192f; }
+        .active-tab { background-color: #b7ff00; color: #0a192f; }
+        .form-input { background: #1e293b; border: 1px solid #334155; color: white; border-radius: 8px; padding: 12px; }
+    </style>
+</head>
+<body class="bg-[#0f172a] text-gray-200 min-h-screen">
+
+    <div class="flex flex-col lg:flex-row min-h-screen">
+        <aside class="lg:w-72 admin-sidebar p-8 flex flex-col">
+            <h1 class="text-white text-3xl font-black italic tracking-tighter mb-10">FM <span class="text-[#b7ff00]">ADMIN</span></h1>
+            
+            <nav class="space-y-4 flex-grow">
+                <button onclick="showTab('news')" id="btn-news" class="w-full flex items-center space-x-3 px-6 py-4 rounded-xl transition active-tab font-bold">
+                    <i class="fas fa-newspaper w-6"></i> <span>Yangiliklar</span>
+                </button>
+                <button onclick="showTab('ads')" id="btn-ads" class="w-full flex items-center space-x-3 px-6 py-4 rounded-xl transition hover:bg-gray-800 font-bold">
+                    <i class="fas fa-ad w-6"></i> <span>Reklamalar</span>
+                </button>
+                <button onclick="showTab('settings')" id="btn-settings" class="w-full flex items-center space-x-3 px-6 py-4 rounded-xl transition hover:bg-gray-800 font-bold">
+                    <i class="fas fa-cog w-6"></i> <span>Sozlamalar</span>
+                </button>
+            </nav>
+
+            <div class="mt-auto pt-10 border-t border-gray-700">
+                <p class="text-xs text-gray-500 uppercase font-bold tracking-widest">Version 2.0.26</p>
+            </div>
+        </aside>
+
+        <main class="flex-1 p-6 lg:p-12 overflow-y-auto">
+            
+            <div id="tab-news" class="max-w-5xl mx-auto">
+                <div class="flex justify-between items-center mb-10">
+                    <h2 class="text-3xl font-bold">Yangiliklar boshqaruvi</h2>
+                    <button onclick="clearForm()" class="bg-[#b7ff00] text-[#0a192f] px-6 py-2 rounded-lg font-black uppercase text-sm">Yangi Maqola</button>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+                    <div class="xl:col-span-1 bg-[#1e293b] p-6 rounded-2xl shadow-xl border border-gray-700">
+                        <form id="news-form" class="space-y-5">
+                            <input type="hidden" id="post-id">
+                            <div>
+                                <label class="block text-xs font-bold uppercase mb-2 text-gray-400">Sarlavha</label>
+                                <input type="text" id="post-title" class="form-input w-full" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase mb-2 text-gray-400">Mazmuni</label>
+                                <textarea id="post-desc" class="form-input w-full h-32" required></textarea>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase mb-2 text-gray-400">Kategoriya</label>
+                                    <select id="post-cat" class="form-input w-full">
+                                        <option>Transfer</option>
+                                        <option>Tahlil</option>
+                                        <option>Intervyu</option>
+                                        <option>Evropa</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-center justify-center">
+                                    <label class="flex items-center cursor-pointer mt-6">
+                                        <input type="checkbox" id="post-feat" class="w-5 h-5 accent-[#b7ff00] mr-2">
+                                        <span class="text-sm font-bold">Top Hero?</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase mb-2 text-gray-400">Rasm URL</label>
+                                <input type="url" id="post-img" class="form-input w-full" required>
+                            </div>
+                            <button type="submit" class="w-full bg-[#b7ff00] text-[#0a192f] font-black py-4 rounded-xl uppercase hover:bg-white transition">Maqolani Saqlash</button>
+                        </form>
+                    </div>
+
+                    <div class="xl:col-span-2 space-y-4" id="admin-news-list">
+                        </div>
+                </div>
+            </div>
+
+            <div id="tab-ads" class="hidden max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold mb-10">Reklama tizimi</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <form id="ad-form" class="bg-[#1e293b] p-8 rounded-2xl border border-gray-700 space-y-6">
+                        <div>
+                            <label class="block mb-2">Joylashuv</label>
+                            <select id="ad-pos" class="form-input w-full">
+                                <option value="top">Yuqori (728x90)</option>
+                                <option value="sidebar">Sidebar (300x600)</option>
+                                <option value="content">Maqolalar orasida</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block mb-2">Banner Rasm URL</label>
+                            <input type="url" id="ad-img" class="form-input w-full" required>
+                        </div>
+                        <div>
+                            <label class="block mb-2">Target Link</label>
+                            <input type="url" id="ad-link" class="form-input w-full" required>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg uppercase">Yangilash</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="tab-settings" class="hidden max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold mb-10">Sayt Sozlamalari</h2>
+                <div class="bg-[#1e293b] p-8 rounded-2xl border border-gray-700">
+                    <h3 class="text-xl font-bold mb-6 text-[#b7ff00]">Ijtimoiy tarmoqlar havolalari</h3>
+                    <form id="socials-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs uppercase text-gray-400 mb-2">Telegram Link</label>
+                            <input type="url" id="s-tg" class="form-input w-full">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase text-gray-400 mb-2">Instagram Link</label>
+                            <input type="url" id="s-inst" class="form-input w-full">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase text-gray-400 mb-2">Twitter Link</label>
+                            <input type="url" id="s-tw" class="form-input w-full">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase text-gray-400 mb-2">Facebook Link</label>
+                            <input type="url" id="s-fb" class="form-input w-full">
+                        </div>
+                        <button type="submit" class="md:col-span-2 bg-[#b7ff00] text-[#0a192f] font-black py-4 rounded-xl uppercase">Saqlash</button>
+                    </form>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, push, set, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDwKBvyoNO8oWlTAh6mFxTh6cSlqt1_84Y",
+            authDomain: "footmercato-b4909.firebaseapp.com",
+            projectId: "footmercato-b4909",
+            storageBucket: "footmercato-b4909.firebasestorage.app",
+            messagingSenderId: "133639376530",
+            appId: "1:133639376530:web:70a440ee33147b615b204b",
+            measurementId: "G-YMEMRE1KRB",
+            databaseURL: "https://footmercato-b4909-default-rtdb.firebaseio.com"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // UI Tabs
+        window.showTab = (tabName) => {
+            const tabs = ['news', 'ads', 'settings'];
+            tabs.forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+                document.getElementById(`btn-${t}`).classList.toggle('active-tab', t === tabName);
+                if(t !== tabName) document.getElementById(`btn-${t}`).classList.add('hover:bg-gray-800');
+            });
+        };
+
+        // CRUD News
+        document.getElementById('news-form').onsubmit = (e) => {
+            e.preventDefault();
+            const id = document.getElementById('post-id').value;
+            const postData = {
+                title: document.getElementById('post-title').value,
+                desc: document.getElementById('post-desc').value,
+                category: document.getElementById('post-cat').value,
+                image: document.getElementById('post-img').value,
+                isFeatured: document.getElementById('post-feat').checked,
+                date: new Date().toLocaleDateString('uz-UZ', {day:'numeric', month:'short'})
+            };
+
+            if(id) {
+                update(ref(db, `news/${id}`), postData).then(() => { alert("Yangilandi!"); clearForm(); });
+            } else {
+                push(ref(db, 'news'), {...postData, likes: 0});
+                clearForm();
+            }
+        };
+
+        onValue(ref(db, 'news'), (snap) => {
+            const data = snap.val();
+            const list = document.getElementById('admin-news-list');
+            list.innerHTML = '';
+            for(let id in data) {
+                list.innerHTML += `
+                    <div class="bg-[#1e293b] p-4 rounded-xl flex justify-between items-center border-l-4 border-[#b7ff00]">
+                        <div class="flex items-center space-x-4">
+                            <img src="${data[id].image}" class="w-16 h-16 object-cover rounded-lg">
+                            <div>
+                                <h4 class="font-bold text-sm">${data[id].title}</h4>
+                                <span class="text-xs text-gray-500">${data[id].category} | ${data[id].date}</span>
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="editPost('${id}')" class="p-2 text-blue-400 hover:bg-gray-700 rounded-lg"><i class="fas fa-edit"></i></button>
+                            <button onclick="deletePost('${id}')" class="p-2 text-red-400 hover:bg-gray-700 rounded-lg"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            }
+        });
+
+        window.deletePost = (id) => { if(confirm('Ochirish?')) remove(ref(db, `news/${id}`)); };
+        window.editPost = (id) => {
+            onValue(ref(db, `news/${id}`), (s) => {
+                const d = s.val();
+                document.getElementById('post-id').value = id;
+                document.getElementById('post-title').value = d.title;
+                document.getElementById('post-desc').value = d.desc;
+                document.getElementById('post-cat').value = d.category;
+                document.getElementById('post-img').value = d.image;
+                document.getElementById('post-feat').checked = d.isFeatured;
+            }, {onlyOnce: true});
+        };
+
+        window.clearForm = () => {
+            document.getElementById('news-form').reset();
+            document.getElementById('post-id').value = '';
+        };
+
+        // ADS CRUD
+        document.getElementById('ad-form').onsubmit = (e) => {
+            e.preventDefault();
+            const pos = document.getElementById('ad-pos').value;
+            set(ref(db, `ads/${pos}`), {
+                img: document.getElementById('ad-img').value,
+                link: document.getElementById('ad-link').value
+            }).then(() => alert("Reklama yangilandi!"));
+        };
+
+        // SOCIALS CRUD
+        document.getElementById('socials-form').onsubmit = (e) => {
+            e.preventDefault();
+            set(ref(db, 'settings/socials'), {
+                tg: document.getElementById('s-tg').value,
+                inst: document.getElementById('s-inst').value,
+                tw: document.getElementById('s-tw').value,
+                fb: document.getElementById('s-fb').value
+            }).then(() => alert("Ijtimoiy tarmoqlar saqlandi!"));
+        };
+
+        // Load Initial Socials
+        onValue(ref(db, 'settings/socials'), (snap) => {
+            const s = snap.val();
+            if(s) {
+                document.getElementById('s-tg').value = s.tg || '';
+                document.getElementById('s-inst').value = s.inst || '';
+                document.getElementById('s-tw').value = s.tw || '';
+                document.getElementById('s-fb').value = s.fb || '';
+            }
+        }, {onlyOnce: true});
+
+    </script>
+</body>
+</html>
